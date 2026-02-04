@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>KR1PTX | TERMINAL MASTER OPS</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@500;700;900&display=swap");
+
+      :root {
+        --bg: #050505;
+        --card-bg: #0b0b0b;
+        --panel: #111111;
+        --border: #333333;
+        --accent: #ff2a2a;
+        --text: #eeeeee;
+        --muted: #666666;
+        --good: #00ff66;
+        --bad: #ff2a2a;
+        --warn: #ffcc00;
+        --liq: #00eaff;
+        --vol: #d900ff;
+        --font-main: "Inter", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+        --font-display: "Orbitron", sans-serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background-color: var(--bg);
+        background-image: linear-gradient(
+            rgba(255, 255, 255, 0.02) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        background-size: 40px 40px;
+        color: var(--text);
+        font-family: var(--font-main);
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* --- HEADER --- */
+      .system-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: rgba(5, 5, 5, 0.95);
+        border-bottom: 1px solid var(--border);
+        z-index: 9000;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        backdrop-filter: blur(10px);
+      }
+      .brand {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 900;
+        letter-spacing: 2px;
+      }
+      .brand span {
+        color: var(--accent);
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      #userDisplay {
+        font-size: 11px;
+        font-family: var(--font-mono);
+      }
+
+      #logoutBtn {
+        border: 1px solid var(--bad);
+        color: var(--bad);
+        background: rgba(255, 42, 42, 0.05);
+        padding: 6px 12px;
+        cursor: pointer;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        border-radius: 4px;
+      }
+      #logoutBtn:hover {
+        background: var(--bad);
+        color: #000;
+      }
+
+      /* --- NAV --- */
+      .nav-links {
+        display: flex;
+        gap: 30px;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .nav-item {
+        font-family: var(--font-display);
+        font-size: 12px;
+        color: var(--muted);
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+      }
+      .nav-item.active {
+        color: var(--accent);
+        text-shadow: 0 0 10px var(--accent);
+      }
+      .nav-item:hover {
+        color: #fff;
+      }
+
+      /* --- LAYOUT --- */
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 90px 20px 40px;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      /* --- CARDS --- */
+      .coin-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        margin-bottom: 30px;
+        position: relative;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+      }
+      .coin-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--border);
+        transition: 0.3s;
+      }
+      .coin-card:hover::before {
+        background: var(--accent);
+      }
+
+      .cc-header {
+        background: var(--panel);
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .cc-title {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 900;
+        color: #fff;
+      }
+      .cc-price {
+        font-family: var(--font-mono);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .cc-body {
+        padding: 20px;
+      }
+      .summary-row {
+        margin-bottom: 15px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: #fff;
+      }
+
+      /* --- METRICS GRID (MASTER GRADE) --- */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .metric-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        padding: 8px;
+        text-align: center;
+        border-radius: 4px;
+      }
+      .mb-label {
+        font-size: 9px;
+        color: var(--muted);
+        font-family: var(--font-display);
+        margin-bottom: 4px;
+      }
+      .mb-val {
+        font-size: 11px;
+        font-weight: 700;
+        font-family: var(--font-mono);
+      }
+
+      .confidence-bar-bg {
+        width: 100%;
+        height: 4px;
+        background: #222;
+        margin-top: 5px;
+        border-radius: 2px;
+      }
+      .confidence-bar-fill {
+        height: 100%;
+        background: var(--warn);
+        width: 0%;
+        border-radius: 2px;
+        transition: 1s;
+      }
+
+      /* --- DIRECTION GRID --- */
+      .direction-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .dir-box {
+        background: #000;
+        border: 1px solid var(--border);
+        padding: 15px;
+        position: relative;
+        transition: 0.3s;
+      }
+      .dir-box.long-active {
+        border-color: var(--good);
+        box-shadow: 0 0 15px rgba(0, 255, 102, 0.1);
+      }
+      .dir-box.short-active {
+        border-color: var(--bad);
+        box-shadow: 0 0 15px rgba(255, 42, 42, 0.1);
+      }
+
+      .dir-head {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #222;
+        padding-bottom: 5px;
+      }
+      .dir-label {
+        font-family: var(--font-display);
+        font-weight: 900;
+        font-size: 12px;
+      }
+      .lbl-long {
+        color: var(--good);
+      }
+      .lbl-short {
+        color: var(--bad);
+      }
+
+      .data-row {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        margin-bottom: 4px;
+        color: var(--muted);
+      }
+      .data-val {
+        color: #fff;
+      }
+      .rrr-val {
+        font-weight: 700;
+        color: var(--warn);
+        margin-top: 8px;
+        font-size: 13px;
+        text-align: right;
+      }
+
+      .ai-text {
+        margin-top: 20px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px dashed var(--border);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.5;
+        white-space: pre-line;
+      }
+
+      .refresh-btn {
+        width: 100%;
+        margin-top: 15px;
+        background: transparent;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        font-family: var(--font-display);
+        text-transform: uppercase;
+        padding: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+        font-size: 12px;
+        letter-spacing: 1px;
+      }
+      .refresh-btn:hover {
+        background: var(--accent);
+        color: #000;
+      }
+      .refresh-btn:active {
+        transform: scale(0.98);
+      }
+
+      /* --- RESTORED NEWS STYLES --- */
+      .news-grid {
+        display: grid;
+        gap: 15px;
+      }
+      .news-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        padding: 20px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .news-card:active {
+        background: #111;
+      }
+
+      .news-meta {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 8px;
+        align-items: center;
+      }
+
+      .impact-badge {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 2px;
+        text-transform: uppercase;
+        font-family: var(--font-mono);
+      }
+      .imp-hoch {
+        background: rgba(255, 42, 42, 0.2);
+        color: var(--bad);
+        border: 1px solid var(--bad);
+      }
+      .imp-mittel {
+        background: rgba(255, 204, 0, 0.2);
+        color: var(--warn);
+        border: 1px solid var(--warn);
+      }
+      .imp-niedrig {
+        background: rgba(0, 255, 102, 0.2);
+        color: var(--good);
+        border: 1px solid var(--good);
+      }
+
+      .news-title {
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 5px;
+        color: #fff;
+      }
+      .news-desc {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        line-height: 1.4;
+      }
+
+      /* --- AUTH & MOBILE --- */
+      #authOverlay {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        z-index: 10000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+      .login-box {
+        width: 100%;
+        max-width: 400px;
+        padding: 40px;
+        background: #080808;
+        border: 1px solid var(--border);
+        border-top: 4px solid var(--accent);
+        text-align: center;
+        box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+      }
+      .login-box input {
+        width: 100%;
+        background: #000;
+        border: 1px solid var(--border);
+        color: #fff;
+        padding: 15px;
+        margin-bottom: 15px;
+        font-family: var(--font-mono);
+        outline: none;
+        font-size: 16px;
+      }
+      .login-box button {
+        width: 100%;
+        background: var(--accent);
+        border: none;
+        padding: 15px;
+        font-weight: 900;
+        font-family: var(--font-display);
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      @media (max-width: 768px) {
+        .system-header {
+          padding: 0 15px;
+        }
+        #userDisplay {
+          display: none;
+        }
+        .nav-links {
+          position: fixed;
+          top: 70px;
+          width: 92%;
+          background: rgba(15, 15, 15, 0.9);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border: 1px solid var(--border);
+          border-radius: 12px;
+          padding: 5px;
+          gap: 0;
+          z-index: 8900;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        .nav-item {
+          flex: 1;
+          text-align: center;
+          padding: 12px 0;
+          border-radius: 8px;
+          font-weight: 700;
+        }
+        .nav-item.active {
+          background: var(--accent);
+          color: #000;
+          text-shadow: none;
+        }
+        .wrap {
+          padding: 140px 15px 40px 15px;
+        }
+        .direction-grid {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+        .metrics-grid {
+          grid-template-columns: 1fr 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="authOverlay">
+      <div class="login-box" id="loginBoxContent">
+        <h1
+          style="
+            font-family: var(--font-display);
+            font-size: 24px;
+            margin-bottom: 30px;
+          "
+        >
+          KR1PTX <span style="color: var(--accent)">MASTER</span>
+        </h1>
+        <input type="text" id="userIn" placeholder="OPERATOR ID" />
+        <input type="password" id="passIn" placeholder="ACCESS KEY" />
+        <button id="loginBtn">INITIALIZE MASTER SYSTEM</button>
+        <div
+          id="loginMsg"
+          style="
+            margin-top: 10px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--bad);
+          "
+        ></div>
+      </div>
+    </div>
+
+    <header class="system-header">
+      <div class="brand">KR1PTX <span>AI</span></div>
+      <div class="nav-links">
+        <div class="nav-item active" onclick="showSection('analysis', this)">
+          Terminal
+        </div>
+        <div class="nav-item" onclick="showSection('news', this)">
+          Global Intel
+        </div>
+      </div>
+      <div class="user-info">
+        <div id="userDisplay">OP: UNKNOWN</div>
+        <button id="logoutBtn">LOGOUT</button>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <section id="sec-analysis">
+        <div id="coin-container"></div>
+      </section>
+
+      <section id="sec-news" class="hidden">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+          "
+        >
+          <h2
+            style="
+              font-family: var(--font-display);
+              color: #fff;
+              font-size: 18px;
+            "
+          >
+            GLOBAL INTEL
+          </h2>
+          <button
+            onclick="refreshNewsFromApi()"
+            class="refresh-btn"
+            style="width: auto; margin: 0; font-size: 11px"
+          >
+            REFRESH FEED
+          </button>
+        </div>
+        <div class="news-grid" id="newsList">
+          <div
+            style="
+              color: var(--muted);
+              font-family: var(--font-mono);
+              text-align: center;
+            "
+          >
+            WAITING FOR SATELLITE UPLINK...
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import {
+        getFirestore,
+        doc,
+        getDoc,
+      } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+      /* --- CONFIG --- */
+      const firebaseConfig = {
+        apiKey: "AIzaSyBqy85IsGNenaRLBBrbc6ROgHBKfO9yynY",
+        authDomain: "solpaymentsystem.firebaseapp.com",
+        projectId: "solpaymentsystem",
+        storageBucket: "solpaymentsystem.firebasestorage.app",
+        messagingSenderId: "43751937486",
+        appId: "1:43751937486:web:8e6f9b089ec55fa0ff879f",
+      };
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const SESSION_KEY = "KR1PTX_MASTER_V7";
+
+      const COINS = ["BTC", "ETH", "SOL"];
+      const BINANCE_MAP = { BTC: "BTCUSDT", ETH: "ETHUSDT", SOL: "SOLUSDT" };
+      const COINGECKO_IDS = "bitcoin,ethereum,solana";
+      const NEWS_API_KEY = "pub_c9b45d12c1614c7381e4df73eaefbef3";
+
+      const pricesCache = {};
+
+      /* --- INIT UI --- */
+      function renderCoinCards() {
+        const container = document.getElementById("coin-container");
+        container.innerHTML = "";
+        COINS.forEach((sym) => {
+          const html = `
+            <div class="coin-card" data-symbol="${sym}">
+              <div class="cc-header">
+                <div class="cc-title">${sym} / USDT</div>
+                <div class="cc-price" id="price-${sym}">LOADING...</div>
+              </div>
+              <div class="cc-body">
+                <div class="summary-row" id="rating-summary-${sym}">SYSTEM STANDBY</div>
+                
+                <div class="metrics-grid">
+                    <div class="metric-box" style="border-color:var(--liq)">
+                        <div class="mb-label">LIQ STATE</div>
+                        <div class="mb-val" id="liq-${sym}" style="color:var(--liq)">--</div>
+                    </div>
+                    <div class="metric-box" style="border-color:var(--vol)">
+                        <div class="mb-label">VOLUME FLOW</div>
+                        <div class="mb-val" id="vol-${sym}" style="color:var(--vol)">--</div>
+                    </div>
+                    <div class="metric-box" style="border-color:#fff">
+                        <div class="mb-label">AI CONFIDENCE</div>
+                        <div class="mb-val" id="conf-${sym}">0%</div>
+                        <div class="confidence-bar-bg"><div class="confidence-bar-fill" id="conf-bar-${sym}"></div></div>
+                    </div>
+                </div>
+
+                <div class="direction-grid">
+                  <div class="dir-box" id="card-${sym}-LONG">
+                    <div class="dir-head"><span class="dir-label lbl-long">LONG</span><span class="dir-label" id="rating-${sym}-LONG">--</span></div>
+                    <div class="data-row"><span>ENTRY</span><span class="data-val" id="entry-${sym}-LONG">--</span></div>
+                    <div class="data-row"><span>STOP</span><span class="data-val" id="sl-${sym}-LONG">--</span></div>
+                    <div class="data-row"><span>TARGET</span><span class="data-val" id="tp-${sym}-LONG">--</span></div>
+                    <div class="rrr-val" id="rrr-${sym}-LONG">RRR: --</div>
+                  </div>
+                  <div class="dir-box" id="card-${sym}-SHORT">
+                    <div class="dir-head"><span class="dir-label lbl-short">SHORT</span><span class="dir-label" id="rating-${sym}-SHORT">--</span></div>
+                    <div class="data-row"><span>ENTRY</span><span class="data-val" id="entry-${sym}-SHORT">--</span></div>
+                    <div class="data-row"><span>STOP</span><span class="data-val" id="sl-${sym}-SHORT">--</span></div>
+                    <div class="data-row"><span>TARGET</span><span class="data-val" id="tp-${sym}-SHORT">--</span></div>
+                    <div class="rrr-val" id="rrr-${sym}-SHORT">RRR: --</div>
+                  </div>
+                </div>
+
+                <div class="ai-text" id="text-${sym}">Waiting for Command...</div>
+                <button class="refresh-btn analyze-btn" data-symbol="${sym}">EXECUTE ${sym} SCAN</button>
+              </div>
+            </div>`;
+          container.insertAdjacentHTML("beforeend", html);
+        });
+
+        document
+          .querySelectorAll(".analyze-btn")
+          .forEach((btn) =>
+            btn.addEventListener("click", () =>
+              runMasterAnalysis(btn.getAttribute("data-symbol"))
+            )
+          );
+      }
+
+      window.showSection = (sec, btn) => {
+        document.getElementById("sec-analysis").classList.add("hidden");
+        document.getElementById("sec-news").classList.add("hidden");
+        document
+          .getElementById(sec === "analysis" ? "sec-analysis" : "sec-news")
+          .classList.remove("hidden");
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((el) => el.classList.remove("active"));
+        if (btn) btn.classList.add("active");
+        window.scrollTo(0, 0);
+      };
+
+      /* --- AUTH --- */
+      document.getElementById("loginBtn").onclick = async () => {
+        const u = document.getElementById("userIn").value.trim();
+        const p = document.getElementById("passIn").value.trim();
+        const msg = document.getElementById("loginMsg");
+        const btn = document.getElementById("loginBtn");
+
+        if (!u || !p) {
+          msg.textContent = "INPUT REQUIRED";
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "VERIFYING...";
+
+        try {
+          const snap = await getDoc(doc(db, "users", u));
+          if (snap.exists() && snap.data().pass === p && snap.data().paid) {
+            localStorage.setItem(SESSION_KEY, u);
+            location.reload();
+          } else {
+            msg.textContent = "ACCESS DENIED / UNPAID";
+            btn.disabled = false;
+            btn.textContent = "RETRY";
+          }
+        } catch (e) {
+          msg.textContent = "NET ERROR";
+          btn.disabled = false;
+          btn.textContent = "RETRY";
+        }
+      };
+
+      document.getElementById("logoutBtn").onclick = () => {
+        localStorage.removeItem(SESSION_KEY);
+        location.reload();
+      };
+
+      if (localStorage.getItem(SESSION_KEY)) {
+        document.getElementById("authOverlay").classList.add("hidden");
+        document.getElementById("userDisplay").textContent =
+          "OP: " + localStorage.getItem(SESSION_KEY).toUpperCase();
+        renderCoinCards();
+        setTimeout(() => {
+          loadPrices();
+          refreshNewsFromApi();
+        }, 1000);
+      }
+
+      /* ========================================================================
+         MASTER ANALYSIS ENGINE (REGRESSION + SMC + VSA + ADX)
+         ======================================================================== */
+
+      // 1. Math Helpers
+      function getAvg(arr) {
+        return arr.reduce((a, b) => a + b, 0) / arr.length;
+      }
+
+      function calculateRSI(closes, period = 14) {
+        if (closes.length < period + 1) return 50;
+        let gains = 0,
+          losses = 0;
+        for (let i = closes.length - period; i < closes.length; i++) {
+          const diff = closes[i] - closes[i - 1];
+          if (diff >= 0) gains += diff;
+          else losses += Math.abs(diff);
+        }
+        if (losses === 0) return 100;
+        return 100 - 100 / (1 + gains / period / (losses / period));
+      }
+
+      function calculateATR(candles, period = 14) {
+        if (candles.length < period + 1) return 0;
+        let trSum = 0;
+        for (let i = candles.length - period; i < candles.length; i++) {
+          const h = candles[i].high,
+            l = candles[i].low,
+            pc = candles[i - 1].close;
+          trSum += Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+        }
+        return trSum / period;
+      }
+
+      // 2. Trend Prediction
+      function predictPrice(closes) {
+        const n = Math.min(closes.length, 24);
+        const slice = closes.slice(-n);
+        let sumX = 0,
+          sumY = 0,
+          sumXY = 0,
+          sumXX = 0;
+        for (let i = 0; i < n; i++) {
+          sumX += i;
+          sumY += slice[i];
+          sumXY += i * slice[i];
+          sumXX += i * i;
+        }
+        const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+        const intercept = (sumY - slope * sumX) / n;
+        return intercept + slope * n; // Next Candle
+      }
+
+      // 3. VSA (Volume Spread Analysis) Logic
+      function analyzeVolume(candles) {
+        const lookback = 20;
+        if (candles.length < lookback) return { status: "NORMAL", factor: 1 };
+
+        const lastC = candles[candles.length - 1];
+        const vols = candles.slice(-lookback, -1).map((c) => c.volume);
+        const avgVol = getAvg(vols);
+
+        const ratio = lastC.volume / avgVol;
+
+        if (ratio > 2.5) return { status: "ULTRA HIGH (CLIMAX)", factor: 2.0 };
+        if (ratio > 1.5) return { status: "HIGH (ACTIVE)", factor: 1.5 };
+        if (ratio < 0.6) return { status: "LOW (WEAK)", factor: 0.5 };
+        return { status: "NORMAL", factor: 1.0 };
+      }
+
+      // 4. Trend Strength
+      function checkTrendStrength(candles) {
+        const slice = candles.slice(-10);
+        let upMoves = 0,
+          downMoves = 0;
+        for (let i = 1; i < slice.length; i++) {
+          if (slice[i].close > slice[i - 1].close) upMoves++;
+          else downMoves++;
+        }
+        const strength = Math.max(upMoves, downMoves); // 0-9
+        if (strength >= 8) return "STRONG TREND";
+        if (strength >= 6) return "HEALTHY";
+        return "CHOPPY/RANGE";
+      }
+
+      // 5. SMC Liquidity
+      function detectLiq(candles, price) {
+        const slice = candles.slice(-50);
+        const h = Math.max(...slice.map((c) => c.high));
+        const l = Math.min(...slice.map((c) => c.low));
+        const last = candles[candles.length - 1];
+
+        // Sweep
+        if (last.high >= h && last.close < h)
+          return { type: "SWEEP_HIGH", lvl: h };
+        if (last.low <= l && last.close > l)
+          return { type: "SWEEP_LOW", lvl: l };
+
+        // Magnet
+        const dH = (h - price) / price;
+        const dL = (price - l) / price;
+        if (dH < 0.01) return { type: "MAGNET_HIGH", lvl: h };
+        if (dL < 0.01) return { type: "MAGNET_LOW", lvl: l };
+
+        return { type: "NONE", lvl: null };
+      }
+
+      /* --- MAIN ALGO --- */
+      async function runMasterAnalysis(symbol) {
+        const btn = document.querySelector(`button[data-symbol="${symbol}"]`);
+        btn.textContent = "CALCULATING VECTORS...";
+
+        // 1. DATA
+        let priceData = pricesCache[symbol];
+        if (!priceData) {
+          await loadPrices();
+          priceData = pricesCache[symbol];
+        }
+        if (!priceData) {
+          btn.textContent = "ERROR";
+          return;
+        }
+        const price = priceData.price;
+
+        // Fetch Candles
+        let candles = [];
+        try {
+          const res = await fetch(
+            `https://api.binance.com/api/v3/klines?symbol=${BINANCE_MAP[symbol]}&interval=1h&limit=60`
+          );
+          const raw = await res.json();
+          candles = raw.map((c) => ({
+            time: c[0],
+            open: +c[1],
+            high: +c[2],
+            low: +c[3],
+            close: +c[4],
+            volume: +c[5],
+          }));
+        } catch (e) {
+          btn.textContent = "API ERROR";
+          return;
+        }
+
+        // 2. INDICATORS
+        const rsi = calculateRSI(candles.map((c) => c.close));
+        const atr = calculateATR(candles);
+        const pred = predictPrice(candles.map((c) => c.close));
+        const volInfo = analyzeVolume(candles);
+        const trend = checkTrendStrength(candles);
+        const liq = detectLiq(candles, price);
+
+        // 3. LOGIC & SCORING
+        let lScore = 50,
+          sScore = 50;
+        let notes = [];
+
+        if (pred > price) {
+          lScore += 15;
+          sScore -= 10;
+          notes.push("Prediction UP");
+        } else {
+          sScore += 15;
+          lScore -= 10;
+          notes.push("Prediction DOWN");
+        }
+
+        if (rsi > 70) {
+          sScore += 10;
+          lScore -= 10;
+          notes.push("Overbought");
+        } else if (rsi < 30) {
+          lScore += 10;
+          sScore -= 10;
+          notes.push("Oversold");
+        }
+
+        if (liq.type === "SWEEP_HIGH") {
+          if (volInfo.factor > 1.2) {
+            sScore += 40;
+            notes.push("VSA CONFIRMED SWEEP");
+          } else {
+            sScore += 20;
+            notes.push("Weak Sweep High");
+          }
+          lScore -= 20;
+        }
+        if (liq.type === "SWEEP_LOW") {
+          if (volInfo.factor > 1.2) {
+            lScore += 40;
+            notes.push("VSA CONFIRMED SWEEP");
+          } else {
+            lScore += 20;
+            notes.push("Weak Sweep Low");
+          }
+          sScore -= 20;
+        }
+        if (liq.type === "MAGNET_HIGH") {
+          lScore += 15;
+          notes.push("Magnet Top");
+        }
+        if (liq.type === "MAGNET_LOW") {
+          sScore += 15;
+          notes.push("Magnet Bottom");
+        }
+
+        if (trend === "CHOPPY/RANGE" && liq.type === "NONE") {
+          lScore *= 0.8;
+          sScore *= 0.8;
+          notes.push("Choppy - Reduced Risk");
+        }
+
+        // 4. ENTRIES
+        let lEntry = price;
+        let sEntry = price;
+
+        if (rsi > 60 && trend === "STRONG TREND") lEntry = price - atr * 0.5;
+        if (rsi < 40 && trend === "STRONG TREND") sEntry = price + atr * 0.5;
+
+        let lSl = lEntry - atr * 1.5;
+        if (liq.type === "SWEEP_LOW") lSl = liq.lvl * 0.995;
+        let lTp = lEntry + (lEntry - lSl) * 2;
+
+        let sSl = sEntry + atr * 1.5;
+        if (liq.type === "SWEEP_HIGH") sSl = liq.lvl * 1.005;
+        let sTp = sEntry - (sSl - sEntry) * 2;
+
+        let confidence = Math.max(lScore, sScore);
+        if (volInfo.factor > 1.3) confidence += 10;
+        if (trend === "CHOPPY/RANGE") confidence -= 15;
+        confidence = Math.min(99, Math.max(10, Math.round(confidence)));
+
+        let colorConf = "var(--warn)";
+        if (confidence > 75) colorConf = "var(--good)";
+        if (confidence < 40) colorConf = "var(--bad)";
+
+        // 5. UPDATE UI
+        const id = (s) => document.getElementById(s);
+
+        id(`liq-${symbol}`).textContent = liq.type.replace("_", " ");
+        id(`vol-${symbol}`).textContent = volInfo.status;
+        id(`conf-${symbol}`).textContent = confidence + "%";
+        id(`conf-${symbol}`).style.color = colorConf;
+        id(`conf-bar-${symbol}`).style.width = confidence + "%";
+        id(`conf-bar-${symbol}`).style.background = colorConf;
+
+        const updateBox = (side, score, e, sl, tp) => {
+          const rrr = Math.abs(tp - e) / Math.abs(e - sl);
+          id(`entry-${symbol}-${side}`).textContent = e.toFixed(2);
+          id(`sl-${symbol}-${side}`).textContent = sl.toFixed(2);
+          id(`tp-${symbol}-${side}`).textContent = tp.toFixed(2);
+          id(`rrr-${symbol}-${side}`).textContent = "RRR: " + rrr.toFixed(1);
+
+          let rating = "C";
+          if (score > 60) rating = "B";
+          if (score > 75) rating = "A";
+          if (score > 85) rating = "A+";
+          id(`rating-${symbol}-${side}`).textContent = `${rating} (${Math.round(
+            score
+          )})`;
+
+          const box = id(`card-${symbol}-${side}`);
+          box.classList.remove("long-active", "short-active");
+          if (score >= 70 && score > (side === "LONG" ? sScore : lScore)) {
+            box.classList.add(side === "LONG" ? "long-active" : "short-active");
+          }
+        };
+
+        updateBox("LONG", lScore, lEntry, lSl, lTp);
+        updateBox("SHORT", sScore, sEntry, sSl, sTp);
+
+        let bias = "NEUTRAL";
+        if (lScore > sScore + 15) bias = "BULLISH";
+        if (sScore > lScore + 15) bias = "BEARISH";
+
+        id(`text-${symbol}`).textContent =
+          `BIAS: ${bias}\n` +
+          `Market: ${trend} | Vol: ${volInfo.status}\n` +
+          `Note: ${notes.join(", ")}\n` +
+          `Pred: $${pred.toFixed(2)}`;
+
+        btn.textContent = `RE-SCAN ${symbol}`;
+      }
+
+      window.loadPrices = async () => {
+        try {
+          const res = await fetch(
+            `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${COINGECKO_IDS}`
+          );
+          const data = await res.json();
+          data.forEach((c) => {
+            const s = Object.keys(BINANCE_MAP).find(
+              (k) => COINS.includes(k) && c.symbol.toUpperCase() === k
+            );
+            if (s) {
+              pricesCache[s] = { price: c.current_price };
+              document.getElementById(
+                `price-${s}`
+              ).textContent = `$${c.current_price}`;
+            }
+          });
+        } catch (e) {
+          console.log(e);
+        }
+      };
+
+      /* --- RESTORED DETAILED NEWS LOGIC --- */
+      window.refreshNewsFromApi = async () => {
+        const cont = document.getElementById("newsList");
+        cont.innerHTML = `<div style="text-align:center; padding:20px; color:#666;">DOWNLOADING INTEL...</div>`;
+
+        try {
+          const url = `https://newsdata.io/api/1/latest?apikey=${NEWS_API_KEY}&q=crypto&language=de,en`;
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (!data.results || data.results.length === 0)
+            throw new Error("API Limit or Empty");
+
+          cont.innerHTML = "";
+          data.results.slice(0, 15).forEach((art) => {
+            const el = document.createElement("div");
+            el.className = "news-card";
+
+            // Determine Impact
+            let impact = "niedrig";
+            const t = (art.title + (art.description || "")).toLowerCase();
+            if (
+              t.includes("sec") ||
+              t.includes("etf") ||
+              t.includes("hack") ||
+              t.includes("ban") ||
+              t.includes("cpi") ||
+              t.includes("rate")
+            )
+              impact = "hoch";
+            else if (
+              t.includes("update") ||
+              t.includes("launch") ||
+              t.includes("partner") ||
+              t.includes("listing")
+            )
+              impact = "mittel";
+
+            const cls =
+              impact === "hoch"
+                ? "imp-hoch"
+                : impact === "mittel"
+                ? "imp-mittel"
+                : "imp-niedrig";
+            const cleanSource = art.source_id
+              ? art.source_id.toUpperCase()
+              : "UNKNOWN";
+            const cleanDesc = art.description
+              ? art.description.substring(0, 120) + "..."
+              : "No details available.";
+
+            el.innerHTML = `
+              <div class="news-meta">
+                <span class="impact-badge ${cls}">${impact}</span>
+                <span style="font-size:10px; color:#666; font-family:var(--font-mono)">${cleanSource}</span>
+              </div>
+              <div class="news-title">${art.title}</div>
+              <div class="news-desc">${cleanDesc}</div>
+            `;
+            el.onclick = () => window.open(art.link, "_blank");
+            cont.appendChild(el);
+          });
+        } catch (e) {
+          cont.innerHTML = `<div style="text-align:center; padding:20px; color:var(--bad);">CONNECTION FAILED. API LIMIT REACHED OR OFFLINE.</div>`;
+        }
+      };
+
+      window.runMasterAnalysis = runMasterAnalysis;
+    </script>
+  </body>
+</html>
